@@ -1,0 +1,29 @@
+diff --git a/cronwin/window.py b/cronwin/window.py
+index 19a87f6..a483225 100644
+--- a/cronwin/window.py
++++ b/cronwin/window.py
+@@ -18,13 +18,15 @@ def next_window(
+     now_utc = to_utc(now_utc)
+     zone = resolve_zone(tz_name)
+     local_now = now_utc.astimezone(zone)
+-    local_date = local_now.date()
++    base_date = local_now.date()
++    overnight = end_hour <= start_hour
+ 
+-    # BUG: fails to handle overnight windows (start_hour > end_hour) and
+-    # uses '>' instead of '>=' on end boundary, plus ignores local->UTC fold/DST
+-    start_local = datetime.combine(local_date, time(start_hour, 0), tzinfo=zone)
+-    end_local = datetime.combine(local_date, time(end_hour, 0), tzinfo=zone)
+-    if local_now > end_local:
+-        start_local += timedelta(days=1)
+-        end_local += timedelta(days=1)
+-    return TimeWindow(start_utc=to_utc(start_local), end_utc=to_utc(end_local))
++    for day_offset in (-1, 0, 1):
++        start_date = base_date + timedelta(days=day_offset)
++        end_date = start_date + timedelta(days=1 if overnight else 0)
++        start_utc = to_utc(datetime.combine(start_date, time(start_hour, 0), tzinfo=zone))
++        end_utc = to_utc(datetime.combine(end_date, time(end_hour, 0), tzinfo=zone))
++        if now_utc < end_utc:
++            return TimeWindow(start_utc=start_utc, end_utc=end_utc)
++
++    raise RuntimeError("Unable to compute next schedule window")

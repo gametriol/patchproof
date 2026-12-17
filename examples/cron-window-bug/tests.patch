@@ -1,0 +1,22 @@
+diff --git a/tests/test_midnight_and_dst.py b/tests/test_midnight_and_dst.py
+new file mode 100644
+index 0000000..1688516
+--- /dev/null
++++ b/tests/test_midnight_and_dst.py
+@@ -0,0 +1,16 @@
++from datetime import datetime, timezone
++from cronwin import next_window
++
++def test_overnight_window_currently_active_after_midnight() -> None:
++    # Window 22:00 -> 02:00 UTC; at 01:00 UTC on May 11 we are still inside May 10's window
++    now = datetime(2026, 5, 11, 1, 0, tzinfo=timezone.utc)
++    w = next_window(now, "UTC", 22, 2)
++    assert w.start_utc == datetime(2026, 5, 10, 22, 0, tzinfo=timezone.utc)
++    assert w.end_utc == datetime(2026, 5, 11, 2, 0, tzinfo=timezone.utc)
++
++def test_half_open_end_boundary_advances_to_next_day() -> None:
++    # Window [09:00, 17:00) at exactly 17:00 must advance to tomorrow
++    now = datetime(2026, 5, 10, 17, 0, tzinfo=timezone.utc)
++    w = next_window(now, "UTC", 9, 17)
++    assert w.start_utc == datetime(2026, 5, 11, 9, 0, tzinfo=timezone.utc)
++    assert w.end_utc == datetime(2026, 5, 11, 17, 0, tzinfo=timezone.utc)

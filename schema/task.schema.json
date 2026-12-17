@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PatchProof Task Bundle Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "repo_path",
+    "base_commit",
+    "dockerfile",
+    "test_command",
+    "fail_to_pass",
+    "pass_to_pass",
+    "tests_patch",
+    "gold_patch",
+    "timeout_seconds"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "repo_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_commit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{7,40}|HEAD)$"
+    },
+    "dockerfile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "test_command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fail_to_pass": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "pass_to_pass": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "tests_patch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gold_patch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 3600
+    },
+    "memory_limit": {
+      "type": "string",
+      "pattern": "^[0-9]+[mMgG]$",
+      "default": "512m"
+    },
+    "cpu_limit": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$",
+      "default": "1.0"
+    }
+  }
+}

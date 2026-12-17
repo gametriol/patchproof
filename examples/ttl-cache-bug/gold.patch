@@ -1,0 +1,39 @@
+diff --git a/ttlcache/cache.py b/ttlcache/cache.py
+index 50de925..5644ba6 100644
+--- a/ttlcache/cache.py
++++ b/ttlcache/cache.py
+@@ -23,13 +23,17 @@ class TTLCache(Generic[K, V]):
+         self._clock = clock or SystemClock()
+         self._items: OrderedDict[K, _Entry[V]] = OrderedDict()
+ 
++    def _purge_expired(self, now: float) -> None:
++        expired_keys = [k for k, v in self._items.items() if now >= v.expires_at]
++        for k in expired_keys:
++            del self._items[k]
++
+     def get(self, key: K, default: V | None = None) -> V | None:
+         entry = self._items.get(key)
+         if entry is None:
+             return default
+         now = self._clock.now()
+-        # BUG: strict '>' allows returning entry at exact expiry boundary
+-        if now > entry.expires_at:
++        if now >= entry.expires_at:
+             del self._items[key]
+             return default
+         self._items.move_to_end(key)
+@@ -37,12 +41,13 @@ class TTLCache(Generic[K, V]):
+ 
+     def put(self, key: K, value: V) -> None:
+         now = self._clock.now()
++        self._purge_expired(now)
+         if key in self._items:
+             self._items.move_to_end(key)
+         self._items[key] = _Entry(value=value, expires_at=now + self._ttl)
+-        # BUG: does not purge expired entries before evicting live LRU entries
+         while len(self._items) > self._maxsize:
+             self._items.popitem(last=False)
+ 
+     def __len__(self) -> int:
++        self._purge_expired(self._clock.now())
+         return len(self._items)

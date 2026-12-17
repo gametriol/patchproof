@@ -1,0 +1,20 @@
+{
+  "task_id": "cron-window-bug",
+  "repo_path": "repo",
+  "base_commit": "HEAD",
+  "dockerfile": "Dockerfile",
+  "test_command": "pytest -v",
+  "fail_to_pass": [
+    "tests/test_midnight_and_dst.py::test_overnight_window_currently_active_after_midnight",
+    "tests/test_midnight_and_dst.py::test_half_open_end_boundary_advances_to_next_day"
+  ],
+  "pass_to_pass": [
+    "tests/test_daytime.py::test_same_day_utc_window",
+    "tests/test_daytime.py::test_after_window_advances_to_next_day"
+  ],
+  "tests_patch": "tests.patch",
+  "gold_patch": "gold.patch",
+  "timeout_seconds": 60,
+  "memory_limit": "512m",
+  "cpu_limit": "1.0"
+}

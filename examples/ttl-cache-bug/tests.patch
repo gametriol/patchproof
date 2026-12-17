@@ -1,0 +1,32 @@
+diff --git a/tests/test_ttl_edge_cases.py b/tests/test_ttl_edge_cases.py
+new file mode 100644
+index 0000000..4d1cbad
+--- /dev/null
++++ b/tests/test_ttl_edge_cases.py
+@@ -0,0 +1,26 @@
++from ttlcache import TTLCache
++from ttlcache.clock import Clock
++
++class FakeClock(Clock):
++    def __init__(self, t: float = 0.0) -> None:
++        self.t = t
++    def now(self) -> float:
++        return self.t
++
++def test_exact_boundary_expiration() -> None:
++    clk = FakeClock(100.0)
++    c: TTLCache[str, str] = TTLCache(maxsize=2, ttl_seconds=5.0, clock=clk)
++    c.put("k", "v")
++    clk.t = 105.0
++    assert c.get("k") is None
++
++def test_expired_entries_do_not_evict_fresh_entries() -> None:
++    clk = FakeClock(0.0)
++    c: TTLCache[str, int] = TTLCache(maxsize=2, ttl_seconds=5.0, clock=clk)
++    c.put("old", 1)
++    clk.t = 5.0
++    c.put("fresh1", 2)
++    c.put("fresh2", 3)
++    assert c.get("fresh1") == 2
++    assert c.get("fresh2") == 3
++    assert len(c) == 2

@@ -1,0 +1,20 @@
+{
+  "task_id": "ttl-cache-bug",
+  "repo_path": "repo",
+  "base_commit": "HEAD",
+  "dockerfile": "Dockerfile",
+  "test_command": "pytest -v",
+  "fail_to_pass": [
+    "tests/test_ttl_edge_cases.py::test_exact_boundary_expiration",
+    "tests/test_ttl_edge_cases.py::test_expired_entries_do_not_evict_fresh_entries"
+  ],
+  "pass_to_pass": [
+    "tests/test_basic.py::test_basic_put_get",
+    "tests/test_basic.py::test_lru_eviction_when_all_fresh"
+  ],
+  "tests_patch": "tests.patch",
+  "gold_patch": "gold.patch",
+  "timeout_seconds": 60,
+  "memory_limit": "512m",
+  "cpu_limit": "1.0"
+}
